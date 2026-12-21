@@ -6,22 +6,23 @@ import { NextResponse } from "next/server";
 
 export async function PATCH(
     req: Request,
-    { params }: { params: { serverId: string } }
+    { params }: { params: Promise<{ serverId: string }> }
 ) {
     try {
+        const resolvedParams = await params;
         const profile = await currentProfile();
 
         if (!profile) {
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        if (!params.serverId) {
+        if (!resolvedParams.serverId) {
             return new NextResponse("Server ID Missing", { status: 400 });
         }
 
         const server = await db.server.update({
             where: {
-                id: params.serverId,
+                id: resolvedParams.serverId,
                 profileId: profile.id,
             },
             data: {

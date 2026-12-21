@@ -4,9 +4,10 @@ import { NextResponse } from "next/server";
 
 export async function DELETE(
     req: Request,
-    { params }: { params: { memberId: string } }
+    { params }: { params: Promise<{ memberId: string }> }
 ) {
     try {
+        const resolvedParams = await params;
         const profile = await currentProfile();
         const { searchParams } = new URL(req.url); // get query params
 
@@ -20,7 +21,7 @@ export async function DELETE(
             return new NextResponse("Server ID Missing", { status: 400 });
         }
 
-        if (!params.memberId) {
+        if (!resolvedParams.memberId) {
             return new NextResponse("Member ID Missing", { status: 400 });
         }
 
@@ -32,7 +33,7 @@ export async function DELETE(
             data: {
                 members: {
                     deleteMany: {
-                        id: params.memberId,
+                        id: resolvedParams.memberId,
                         profileId: {
                             not: profile.id // make sure that whoever who is deleting is not deleting themself
                         }
@@ -60,9 +61,10 @@ export async function DELETE(
 
 export async function PATCH(
     req: Request,
-    { params }: { params: { memberId: string } }
+    { params }: { params: Promise<{ memberId: string }> }
 ) {
     try {
+        const resolvedParams = await params;
         const profile = await currentProfile();
         const { searchParams } = new URL(req.url); // get query params
         const { role } = await req.json(); // get body params
@@ -77,7 +79,7 @@ export async function PATCH(
             return new NextResponse("Server ID Missing", { status: 400 });
         }
 
-        if (!params.memberId) {
+        if (!resolvedParams.memberId) {
             return new NextResponse("Member ID Missing", { status: 400 });
         }
 
@@ -90,7 +92,7 @@ export async function PATCH(
                 members: {
                     update: {
                         where: {
-                            id: params.memberId,
+                            id: resolvedParams.memberId,
                             profileId: {
                                 not: profile.id // make sure that whoever who is updating is not updating themself
                             }

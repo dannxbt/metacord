@@ -5,27 +5,28 @@ import { redirectToSignIn } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 
 interface InviteCodePageProps {
-    params: {
+    params: Promise<{
         inviteCode: string;
-    };
+    }>;
 };
 
 const InviteCodePage = async ({
     params
 } : InviteCodePageProps) => {
+    const { inviteCode } = await params;
     const profile = await currentProfile(); // fetch current profile
 
     if (!profile) {
         return redirectToSignIn();
     }
 
-    if (!params.inviteCode) {
+    if (!inviteCode) {
         return redirect('/'); // check whether we have an invite code
     }
 
     const existingServer = await db.server.findFirst({
         where: {
-            inviteCode: params.inviteCode,
+            inviteCode: inviteCode,
             members: {
                 some: {
                     profileId: profile.id // check if user is already apart of this server
@@ -40,7 +41,7 @@ const InviteCodePage = async ({
 
     const server = await db.server.update ({
         where: {
-            inviteCode: params.inviteCode, // if user is not, then we are going to update the server using the unique invite code
+            inviteCode: inviteCode, // if user is not, then we are going to update the server using the unique invite code
         },
         data: {
             members: {
