@@ -12,15 +12,16 @@ import { ChannelType } from "@prisma/client";
 import { MediaRoom } from "@/components/media-room";
 
 interface ChannelIdPageProps {
-    params: {
+    params: Promise<{
         serverId: string;
         channelId: string;
-    }
+    }>
 }
 
 const ChannelIdPage = async ({
     params
 }: ChannelIdPageProps) => {
+    const { serverId, channelId } = await params;
     const profile = await currentProfile();
 
     if (!profile) {
@@ -29,13 +30,13 @@ const ChannelIdPage = async ({
 
     const channel = await db.channel.findUnique({ // we fetch the channel
         where: {
-            id: params.channelId,
+            id: channelId,
         },
     });
 
     const member = await db.member.findFirst({ // we find a member that matches the serverId and profileId
         where: {
-            serverId: params.serverId,
+            serverId: serverId,
             profileId: profile.id,
         }
     });
